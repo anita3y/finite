@@ -7,7 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Finite">
-<meta name="theme-color" content="#C2B2F2">
+<meta name="theme-color" content="#B4B4F2">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
 <title>Finite</title>
 <meta name="claude:search" content="A clickable phone prototype of Finite, a day-by-day social app for students. Open on your own day as a calendar with a summary and focus timelapses, swipe to a feed of friends' day posts, and start a focus timer that records a timelapse into your day. Soft grey UI with pink, peach and violet gradient glows, film grain and photo avatars.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +39,7 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 <body>
 <style>
 .phone{width:390px;height:844px;background:#ECEBEF;color:#3A3A3C;border-radius:52px;position:relative;overflow:hidden;letter-spacing:-.01em;box-shadow:0 40px 90px rgba(0,0,0,.25);border:10px solid #0E0E0E}
-@media(max-width:430px){.page{padding-top:max(96px,calc(env(safe-area-inset-top) + 40px))}body{padding:0}.phone{border:0;border-radius:0;height:100vh;height:100dvh;width:100vw}.top{padding-top:max(54px,calc(env(safe-area-inset-top) + 14px))}.tabs{bottom:max(26px,calc(env(safe-area-inset-bottom) + 8px))}}
+@media(max-width:430px){html,body{background:#ECEBEF;overscroll-behavior:none}.page{padding-top:max(96px,calc(env(safe-area-inset-top) + 40px))}body{padding:0;min-height:0;display:block}body>div{position:fixed;inset:0}.phone{position:fixed;inset:0;border:0;border-radius:0;width:100%;height:100%;box-shadow:none}.onb .step{padding-top:max(110px,calc(env(safe-area-inset-top) + 70px));padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 20px))}.top{padding-top:max(54px,calc(env(safe-area-inset-top) + 14px))}.tabs{bottom:max(26px,calc(env(safe-area-inset-bottom) + 8px))}}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .aura{position:absolute;left:50%;bottom:8px;width:310px;height:96px;transform:translateX(-50%);pointer-events:none;z-index:6;filter:blur(22px);opacity:.6;border-radius:50%;background:radial-gradient(40% 60% at 25% 50%,#F28DC0,transparent 75%),radial-gradient(36% 60% at 50% 50%,#FFC59E,transparent 75%),radial-gradient(40% 60% at 75% 50%,#B79BFF,transparent 75%);background-size:140% 140%,140% 140%,140% 140%;animation:flow 10s var(--io) infinite}
 .top{position:absolute;top:0;left:0;right:0;z-index:6;padding:54px 20px 26px;display:flex;align-items:flex-end;background:var(--hero);background-size:100% 460px;background-repeat:no-repeat;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
