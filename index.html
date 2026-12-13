@@ -689,7 +689,7 @@ function donutCard(){
   const f=m=>m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;
   const mname=t.toLocaleDateString('en-US',{month:'short'}).toUpperCase();
   return `<div class="card" style="animation-delay:.09s">
-    <span class="date">Where your focus went · ${mname}</span>
+    <span class="date">Where your focus went</span>
     <div class="lockwrap ${S.me?.plus ? '' : 'locked'}">
     <div class="donut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(118,118,128,.08)" stroke-width="26"/>${segs}</svg>
       <div class="ctr"><b>${tot?f(tot):'0m'}</b><span>focused</span></div></div>
