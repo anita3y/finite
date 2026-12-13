@@ -179,7 +179,9 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .view .clip{position:absolute;inset:0;border-radius:0;cursor:default}
 .camv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:1;opacity:0;transition:opacity .8s var(--io)}
 .camv.live{opacity:1}
-.clip.real{background-size:cover!important;background-position:center!important;animation:none!important}
+.clip.real{background:#1C1C1E!important;animation:none!important;container-type:size}
+.clip .spr{position:absolute;left:50%;top:50%;width:max(100cqw,75cqh);aspect-ratio:3/4;transform:translate(-50%,-50%);background-repeat:no-repeat;pointer-events:none}
+.clip .bar,.clip .lbl,.clip .play{z-index:1}
 .dim{position:absolute;inset:0;z-index:12;background:#000;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity 1.2s var(--io)}
 .dim.on{opacity:1;pointer-events:auto}
 .dim b{font-size:56px;font-weight:200;letter-spacing:-.04em;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
@@ -473,7 +475,7 @@ function clip(l, w, h) {
   const btns = `<span class="bar"></span><span class="lbl">${l.label ? esc(l.label) + ' · ' : ''}${fmt(l.min)}</span><span class="play"><svg class="pl" width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="pz" width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span>`;
   if (l.sprite && l.n > 0) {
     const cols = Math.min(10, l.n), rows = Math.ceil(l.n / cols);
-    return `<button class="clip real" data-play data-cid="${id}" aria-label="Play ${fmt(l.min)} timelapse" style="${size}background-image:url(${esc(l.sprite)});background-size:${cols*100}% ${rows*100}%!important;background-position:0% 0%!important">${btns}</button>`;
+    return `<button class="clip real" data-play data-cid="${id}" aria-label="Play ${fmt(l.min)} timelapse" style="${size}"><span class="spr" style="background-image:url(${esc(l.sprite)});background-size:${cols*100}% ${rows*100}%;background-position:0% 0%"></span>${btns}</button>`;
   }
   const g = l.g || PAL[0], spd = Math.max(1, Math.round(l.min*60/15)), pd = Math.max(.6, Math.min(4, 400/spd)).toFixed(2);
   return `<button class="clip" data-play data-cid="${id}" aria-label="Play ${fmt(l.min)} timelapse" style="--a:${g[0]};--b:${g[1]};--c:${g[2]};--pd:${pd}s;${size}">${btns}</button>`;
@@ -858,9 +860,16 @@ function togglePlay(b) {
   b._iv = setInterval(() => {
     if (!b.isConnected) return clearInterval(b._iv);
     f = (f + 1) % l.n; const c = f % cols, r = Math.floor(f / cols);
-    b.style.setProperty('background-position', `${cols > 1 ? c/(cols-1)*100 : 0}% ${rows > 1 ? r/(rows-1)*100 : 0}%`, 'important');
+    (b.querySelector('.spr') || b).style.setProperty('background-position', `${cols > 1 ? c/(cols-1)*100 : 0}% ${rows > 1 ? r/(rows-1)*100 : 0}%`, 'important');
   }, step);
 }
+// timelapses play while on screen and pause when scrolled away
+const clipIO = new IntersectionObserver(es => es.forEach(e => {
+  const b = e.target, on = b.classList.contains('playing');
+  if (e.isIntersecting && e.intersectionRatio >= .6 && !on) togglePlay(b);
+  else if ((!e.isIntersecting || e.intersectionRatio < .6) && on) togglePlay(b);
+}), { threshold: [0, .6] });
+new MutationObserver(() => document.querySelectorAll('.clip.real:not([data-io])').forEach(b => { b.dataset.io = 1; clipIO.observe(b); })).observe(document.body, { childList: true, subtree: true });
 async function toggleFollow(id, btn) {
   const on = S.friendIds.has(id);
   btn.classList.toggle('on', !on); btn.textContent = on ? 'Add' : 'Added';
