@@ -528,8 +528,9 @@ function defaultSummary() {
 
 // ---------- render: your day ----------
 function renderToday() {
-  const H = 46, from = 7, to = 23, y = m => (m/60 - from) * H;
   const d = new Date(), nowM = d.getHours()*60 + d.getMinutes();
+  const earliest = Math.min(nowM, ...todaySessions().map(s => minsOfDay(s.started_at)));
+  const H = 46, from = Math.max(0, Math.min(7, Math.floor(earliest / 60))), to = 23, y = m => (m/60 - from) * H;
   let hrs = '';
   for (let h = from; h <= to; h++) hrs += `<div class="hr" style="top:${y(h*60)}px"><span>${Math.abs(h*60 - nowM) < 16 ? '' : `${h%12||12}<small>${h<12?'AM':'PM'}</small>`}</span><i></i></div>`;
   const real = todaySessions().map(s => {
@@ -556,7 +557,7 @@ function renderToday() {
       <span class="caldate">${d.toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'}).replace(/,/g,'')}</span>
       <div class="cal" style="height:${y(to*60)+10}px">${hrs}
         ${place(layout(PLAN.filter(e => e.s >= nowM)), y, H).map(e => `<div data-peek="${esc(e.t)}|${range(e.s, e.s + e.d)}|Planned" class="ev plan ${e.h<40?'tiny':''}" style="animation-delay:${.35 + e.s/4000}s;top:${e.top}px;height:${e.h}px;left:calc(46px + (100% - 46px)*${(e.c/e.n).toFixed(4)});right:auto;width:calc((100% - 46px)*${(1/e.n).toFixed(4)} - 2px)"><span class="t"><b>${esc(e.t)}</b><small>Planned</small></span><em>${e.n>1?'':fmt(e.d)}</em></div>`).join('')}
-        ${place(layout(events), y, H).map(e => { const k = K[e.k], dur = e.real || e.d; return `<div data-peek="${esc(e.t)}|${e.live ? tf(e.s) + ' ' + ap(e.s) + '–now' : range(e.s, e.s + dur)}|${esc(e.sub)}" class="ev ${e.h<40?'tiny':''} ${e.lapse?'lapse':''}" style="--bar:${k.bar};--fg:${k.fg};--sub:${k.sub};background:${k.bg};animation-delay:${(e.s-420)/2200}s;top:${e.top}px;height:${e.h}px;left:calc(46px + (100% - 46px)*${(e.c/e.n).toFixed(4)});right:auto;width:calc((100% - 46px)*${(1/e.n).toFixed(4)} - 2px)"><span class="t"><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></span><em>${e.live ? 'Now' : e.n>1 ? '' : fmt(dur)}</em></div>`; }).join('')}
+        ${place(layout(events), y, H).map(e => { const k = K[e.k], dur = e.real || e.d; return `<div data-peek="${esc(e.t)}|${e.live ? tf(e.s) + ' ' + ap(e.s) + '–now' : range(e.s, e.s + dur)}|${esc(e.sub)}" class="ev ${e.h<40?'tiny':''} ${e.lapse?'lapse':''}" style="--bar:${k.bar};--fg:${k.fg};--sub:${k.sub};background:${k.bg};animation-delay:${Math.max(0,(e.s-from*60)/2200)}s;top:${e.top}px;height:${e.h}px;left:calc(46px + (100% - 46px)*${(e.c/e.n).toFixed(4)});right:auto;width:calc((100% - 46px)*${(1/e.n).toFixed(4)} - 2px)"><span class="t"><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></span><em>${e.live ? 'Now' : e.n>1 ? '' : fmt(dur)}</em></div>`; }).join('')}
         ${nowM >= from*60 && nowM <= to*60 ? `<div class="now" id="now" style="animation:fadein .8s var(--io) .4s both;top:${y(nowM)}px"><b>${d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ [AP]M/,'')}</b></div>` : ''}
       </div>
     </div>` + post + '</div>';
