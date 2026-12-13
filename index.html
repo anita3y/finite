@@ -1211,8 +1211,10 @@ let tierSel = 'yearly';
 function openPlus() {
   haptic('medium');
   let sh = $('cosheet');
-  if (!sh) { (document.querySelector('.phone') || document.body).insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>Your time, understood</b><button id="coClose" aria-label="Close">✕</button></div><div id="coBody"></div></div></div>`); sh = $('cosheet');
+  if (!sh) { document.body.insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>Your time, understood</b><button id="coClose" aria-label="Close">✕</button></div><div id="coBody"></div></div></div>`); sh = $('cosheet');
     sh.addEventListener('click', e => { if (e.target === sh || e.target.id === 'coClose') return closeCheckout(); const t = e.target.closest('[data-tier]'); if (t) { tierSel = t.dataset.tier; haptic('select'); paintTiers(); } if (e.target.closest('#coGo')) goCheckout(e.target.closest('#coGo')); }); }
+  const r = document.querySelector('.phone').getBoundingClientRect(), mob = innerWidth <= 430;
+  Object.assign(sh.style, mob ? { position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', borderRadius: 0 } : { position: 'fixed', left: (r.left + 10*(r.width/390)) + 'px', top: (r.top + 10*(r.width/390)) + 'px', width: (r.width - 20*(r.width/390)) + 'px', height: (r.height - 20*(r.width/390)) + 'px', borderRadius: (42*r.width/390) + 'px', overflow: 'hidden', inset: 'auto' });
   paintTiers();
   requestAnimationFrame(() => sh.classList.add('on'));
 }
