@@ -252,6 +252,8 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 #whopCo>*,#whopCo iframe{width:100%!important;max-width:none!important;display:block;border:0}
 .coload{display:flex;align-items:center;justify-content:center;height:360px;color:#8E8E93;font-size:14px}
 .lockwrap{position:relative}
+.lockwrap.locked .leg{display:none}
+.lockwrap.locked .donut{margin:6px auto 10px}
 .lockwrap.locked .donut,.lockwrap.locked .leg{filter:blur(9px) saturate(1.2);opacity:.75;pointer-events:none;user-select:none}
 .lockov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 24px;animation:fadein .6s var(--io) both}
 .lockov .pp{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:5px 11px;border-radius:999px;background:linear-gradient(120deg,#A9B8FF,#E9A4CC,#F6C1A8);box-shadow:0 6px 18px rgba(233,164,204,.45)}
@@ -703,7 +705,7 @@ function donutCard(){
     <div class="donut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(118,118,128,.08)" stroke-width="26"/>${segs}</svg>
       <div class="ctr"><b>${tot?f(tot):'0m'}</b><span>focused</span></div></div>
     <div class="leg">${rows.map((x,i)=>`<div style="animation-delay:${.3+i*.05}s"><i style="background:${C[i]}"></i><b>${esc(x.name)}</b><em>${f(x.m)}</em><em class="pc">${Math.round(x.m/tot*100)}%</em></div>`).join('') || '<div class="empty" style="justify-content:center;color:#8E8E93;font-size:14px">Name a focus session to see it here.</div>'}</div>
-    ${S.me?.plus ? '' : `<div class="lockov"><span class="pp">Finite+</span><p>See where your focus went each month.</p><button class="unlock" id="unlockBtn">Get Finite+</button></div>`}
+    ${S.me?.plus ? '' : `<div class="lockov"><span class="pp">Finite+</span><p>Your monthly breakdown, by project.</p><button class="unlock" id="unlockBtn">Get Finite+</button></div>`}
     </div>
   </div>`;
 }
