@@ -154,7 +154,7 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .camv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:1;opacity:0;transition:opacity .8s var(--io)}
 .camv.live{opacity:1}
 .clip.real{background-size:cover!important;background-position:center!important;animation:none!important}
-.dim{position:absolute;inset:0;z-index:12;background:rgba(0,0,0,.9);color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity 1.2s var(--io)}
+.dim{position:absolute;inset:0;z-index:12;background:rgba(0,0,0,.96);color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity 1.2s var(--io)}
 .dim.on{opacity:1;pointer-events:auto}
 .dim b{font-size:56px;font-weight:200;letter-spacing:-.04em;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
 .dim span{font-size:13px}
@@ -806,9 +806,15 @@ function stopCamera() {
 async function keepAwake(on) {
   try { if (on && 'wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); else if (!on && wake) { await wake.release(); wake = null; } } catch (e) {}
 }
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+function setDark(on) {
+  document.documentElement.style.background = on ? '#000' : '';
+  document.body.style.background = on ? '#000' : '';
+  if (themeMeta) themeMeta.content = on ? '#000000' : '#B4B4F2';
+}
 function armDim() {
-  clearTimeout(dimT); $('dim').classList.remove('on');
-  if (S.start) dimT = setTimeout(() => { if (S.start) { $('dim').classList.add('on'); $('dim').setAttribute('aria-hidden', 'false'); } }, 6000);
+  clearTimeout(dimT); $('dim').classList.remove('on'); setDark(false);
+  if (S.start) dimT = setTimeout(() => { if (S.start) { $('dim').classList.add('on'); $('dim').setAttribute('aria-hidden', 'false'); setDark(true); } }, 6000);
 }
 $('app').addEventListener('pointerdown', () => { if (S.start) armDim(); }, true);
 
@@ -836,7 +842,7 @@ async function buildSprite(blobs) {
 async function stopFocus() {
   const s = secs(), min = Math.max(1, Math.round(s/60));
   clearInterval(tick); S.start = null;
-  const shot = stopCamera(); keepAwake(false); clearTimeout(dimT); $('dim').classList.remove('on'); $('dim').setAttribute('aria-hidden', 'true');
+  const shot = stopCamera(); keepAwake(false); clearTimeout(dimT); $('dim').classList.remove('on'); $('dim').setAttribute('aria-hidden', 'true'); setDark(false);
   $('saving').classList.add('on');
   const id = S.sessionId; S.sessionId = null;
   const update = {ended_at: new Date().toISOString(), minutes: min};
