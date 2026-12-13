@@ -181,7 +181,8 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .camv.live{opacity:1}
 .clip.real{background:#1C1C1E!important;animation:none!important;container-type:size}
 .clip .spr{position:absolute;left:50%;top:50%;width:max(100cqw,75cqh);aspect-ratio:3/4;transform:translate(-50%,-50%);background-repeat:no-repeat;pointer-events:none}
-.clip .bar,.clip .lbl,.clip .play{z-index:1}
+.clip.real::after{display:none}
+.clip .lbl,.clip .play{z-index:1}
 .dim{position:absolute;inset:0;z-index:12;background:#000;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity 1.2s var(--io)}
 .dim.on{opacity:1;pointer-events:auto}
 .dim b{font-size:56px;font-weight:200;letter-spacing:-.04em;color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums}
