@@ -202,6 +202,17 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .sheet .x{align-self:flex-end;width:40px;height:40px;border-radius:20px;border:0;background:rgba(0,0,0,.06);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .streak{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .streak .n{font-size:96px;font-weight:300;letter-spacing:-.06em;line-height:.95;background:linear-gradient(135deg,#F28DC0,#FFB27A 45%,#B79BFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cosheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,30,0);transition:background .45s var(--io);pointer-events:none}
+.cosheet.on{background:rgba(20,16,30,.32);pointer-events:auto}
+.cosheet .pane{width:100%;max-width:430px;max-height:88%;overflow:auto;background:rgba(250,249,252,.92);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border-radius:30px 30px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .6s var(--spring);box-shadow:0 -10px 40px rgba(40,30,60,.18)}
+.cosheet.on .pane{transform:none}
+.cosheet .grab{width:38px;height:5px;border-radius:3px;background:rgba(60,60,67,.25);margin:0 auto 14px}
+.cosheet .hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cosheet .hd .pp{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:5px 11px;border-radius:999px;background:linear-gradient(120deg,#A9B8FF,#E9A4CC,#F6C1A8)}
+.cosheet .hd b{flex:1;font-weight:500;color:#3A3A3C;font-size:15px}
+.cosheet .hd button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(118,118,128,.12);color:#3A3A3C;font-size:16px;cursor:pointer}
+#whopCo{min-height:360px;border-radius:18px;overflow:hidden}
+.coload{display:flex;align-items:center;justify-content:center;height:360px;color:#8E8E93;font-size:14px}
 .lockwrap{position:relative}
 .lockwrap.locked .donut,.lockwrap.locked .leg{filter:blur(9px) saturate(1.2);opacity:.75;pointer-events:none;user-select:none}
 .lockov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 24px;animation:fadein .6s var(--io) both}
@@ -1083,14 +1094,36 @@ setInterval(refreshSocial, 20000);
 
 async function startCheckout(btn) {
   btn.disabled = true; btn.textContent = 'Opening checkout…'; haptic('medium');
+  let j;
   try {
     const { data: { session } } = await sb.auth.getSession();
     const r = await fetch('/api/checkout', { method: 'POST', headers: { authorization: 'Bearer ' + session.access_token } });
-    const j = await r.json();
+    j = await r.json();
     if (!r.ok || !j.url) throw new Error(j.error || 'Checkout failed');
-    location.href = j.url;
-  } catch (e) { btn.disabled = false; btn.textContent = 'Unlock for $4.99'; toast(e.message || 'Checkout failed'); haptic('heavy'); }
+  } catch (e) { btn.disabled = false; btn.textContent = 'Unlock for $4.99'; toast(e.message || 'Checkout failed'); haptic('heavy'); return; }
+  btn.disabled = false; btn.textContent = 'Unlock for $4.99';
+  if (!j.plan || !(await embedCheckout(j))) location.href = j.url;
 }
+function loadWhop() {
+  if (window.WhopElements) return Promise.resolve();
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.whop.com/elements/amber/elements.js'; sc.setAttribute('data-whop-elements', ''); sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); setTimeout(() => no(new Error('timeout')), 8000); });
+}
+async function embedCheckout(j) {
+  let sh = $('cosheet');
+  if (!sh) { document.body.insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>$4.99 · see where your focus went</b><button id="coClose" aria-label="Close">✕</button></div><div id="whopCo"><div class="coload">Loading secure checkout…</div></div></div></div>`); sh = $('cosheet'); sh.addEventListener('click', e => { if (e.target === sh || e.target.id === 'coClose') closeCheckout(); }); }
+  requestAnimationFrame(() => sh.classList.add('on'));
+  try {
+    await loadWhop();
+    const W = window.WhopElements({ environment: j.env === 'production' ? 'production' : 'sandbox' });
+    $('whopCo').innerHTML = '';
+    const h = W.checkout.create({ plan: j.plan, metadata: { finite_user_id: S.uid }, returnUrl: location.origin + '/?plus=1',
+      onComplete: c => { if (c && c.result === 'payment') { haptic('success'); closeCheckout(); history.replaceState(null, '', '/?plus=1'); awaitPlus(); } } });
+    const el = h && typeof h.create === 'function' ? h.create('checkout') : h;
+    el.mount('#whopCo');
+    return true;
+  } catch (e) { console.warn('embed failed, using hosted checkout', e); closeCheckout(); return false; }
+}
+function closeCheckout() { const sh = $('cosheet'); if (sh) sh.classList.remove('on'); }
 async function awaitPlus() {
   if (!new URLSearchParams(location.search).has('plus')) return;
   history.replaceState(null, '', location.pathname);

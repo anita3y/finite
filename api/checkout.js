@@ -33,7 +33,7 @@ export async function POST(request) {
         billing_type: 'one_time',
       },
     });
-    return json({ url: cfg.purchase_url, id: cfg.id });
+    return json({ url: cfg.purchase_url, id: cfg.id, plan: cfg.variant?.id || null, env: process.env.WHOP_ENVIRONMENT === 'production' ? 'production' : 'sandbox' });
   } catch (e) {
     console.error('checkout error', e);
     return json({ error: e?.message || 'Checkout failed' }, 500);
