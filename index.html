@@ -527,8 +527,15 @@ function defaultSummary() {
 }
 
 // ---------- render: your day ----------
+// Demo clock for filming: Your day acts as if it is this time. Set to '' to use the real time.
+const DEMO_CLOCK = '14:05', BOOT_T = Date.now();
+function clockNow() {
+  const d = new Date(); if (!DEMO_CLOCK) return d;
+  const [h, m] = DEMO_CLOCK.split(':').map(Number);
+  d.setHours(h, m + Math.floor((Date.now() - BOOT_T) / 60000), 0, 0); return d;
+}
 function renderToday() {
-  const d = new Date(), nowM = d.getHours()*60 + d.getMinutes();
+  const d = clockNow(), nowM = d.getHours()*60 + d.getMinutes();
   const earliest = Math.min(nowM, ...todaySessions().map(s => minsOfDay(s.started_at)));
   const H = 46, from = Math.max(0, Math.min(7, Math.floor(earliest / 60))), to = 23, y = m => (m/60 - from) * H;
   let hrs = '';
