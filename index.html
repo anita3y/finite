@@ -285,6 +285,11 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .pingbar .tx span{font-size:13px;color:#8E8E93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pingbar button{height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(36,36,40,.86);color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
 .livep .pb{white-space:nowrap}
+#pFeed .liverow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:8px;padding:4px 2px 6px}
+#pFeed .livep{width:auto;gap:5px}
+#pFeed .livep b{max-width:none;font-size:13px}
+#pFeed .livep .pb{margin-top:4px;height:30px;padding:0 14px;font-size:12.5px}
+#pFeed .livep .dotl{top:46px;right:calc(50% - 30px)}
 .nudgemsg{height:0;overflow:hidden;opacity:0;text-align:center;font-size:14px;color:#3A3A3C;transition:height .45s var(--io),opacity .35s var(--io),margin .45s var(--io)}
 .nudgemsg.on{height:22px;opacity:1;margin-top:2px}
 .flyav{position:fixed;z-index:95;pointer-events:none;border-radius:50%;box-shadow:0 0 0 3px #fff,0 10px 24px rgba(60,40,90,.28)}
