@@ -331,11 +331,21 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
 // ---------- haptics ----------
-const hapLabel = (() => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.style.cssText = 'position:fixed;opacity:0;pointer-events:none;width:0;height:0;overflow:hidden'; l.setAttribute('aria-hidden', 'true'); l.appendChild(i); document.body.appendChild(l); return l; })();
+// iOS 18+ Safari plays a system haptic when a switch checkbox toggles from a real tap.
+// Create a fresh hidden switch, click it, remove it (same trick the ios-haptics library uses).
+function iosTick() {
+  const l = document.createElement('label'), i = document.createElement('input');
+  l.ariaHidden = 'true'; l.style.display = 'none';
+  i.type = 'checkbox'; i.setAttribute('switch', '');
+  l.appendChild(i); document.head.appendChild(l); l.click(); document.head.removeChild(l);
+}
 function haptic(kind) {
   const pat = {light: 8, medium: 14, heavy: 22, success: [10, 60, 16], select: 5}[kind || 'light'];
   try { if (navigator.vibrate && navigator.vibrate(pat)) return; } catch (e) {}
-  try { hapLabel.click(); if (kind === 'success' || kind === 'heavy') setTimeout(() => hapLabel.click(), 90); } catch (e) {}
+  try {
+    iosTick();
+    if (kind === 'success' || kind === 'heavy') setTimeout(iosTick, 110);
+  } catch (e) {}
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
