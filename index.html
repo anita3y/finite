@@ -718,7 +718,7 @@ function togglePlay(b) {
   const l = S.clips[b.dataset.cid]; clearInterval(b._iv);
   if (!l || !l.sprite || !l.n || !b.classList.contains('playing')) return;
   const cols = Math.min(10, l.n), rows = Math.ceil(l.n / cols); let f = 0;
-  const step = Math.max(40, 15000 / l.n);
+  const step = 1000 / 24; // plays at 24 fps, so a clip is never longer than 15s (360 frames)
   b._iv = setInterval(() => {
     if (!b.isConnected) return clearInterval(b._iv);
     f = (f + 1) % l.n; const c = f % cols, r = Math.floor(f / cols);
@@ -789,17 +789,29 @@ async function startCamera() {
   } catch (e) { cam = null; toast('No camera access, timing only'); return; }
   if (!S.start) { cam.getTracks().forEach(t => t.stop()); cam = null; return; }
   const v = $('camv'); if (v) { v.srcObject = cam; v.play().catch(() => {}); v.classList.add('live'); }
-  grabT = setInterval(() => {
-    const v = $('camv'); if (!v || !v.videoWidth) return;
-    const w = 240, h = 320, k = Math.max(w / v.videoWidth, h / v.videoHeight);
-    grab.width = w; grab.height = h;
-    const x = grab.getContext('2d'); x.setTransform(-1, 0, 0, 1, w, 0);
-    x.drawImage(v, (w - v.videoWidth*k)/2, (h - v.videoHeight*k)/2, v.videoWidth*k, v.videoHeight*k);
-    grab.toBlob(b => { if (b) frames.push(b); }, 'image/jpeg', .75);
-  }, 1000);
+  // timelapse capture: starts at 2 frames a second; when the buffer fills, keep every other frame and slow down,
+  // so any session length ends up with an even spread of frames
+  let every = 500;
+  const shoot = () => {
+    if (!cam) return;
+    const v = $('camv');
+    if (v && v.videoWidth) {
+      const w = 180, h = 240, k = Math.max(w / v.videoWidth, h / v.videoHeight);
+      grab.width = w; grab.height = h;
+      const x = grab.getContext('2d'); x.setTransform(-1, 0, 0, 1, w, 0);
+      x.drawImage(v, (w - v.videoWidth*k)/2, (h - v.videoHeight*k)/2, v.videoWidth*k, v.videoHeight*k);
+      grab.toBlob(b => {
+        if (!b) return;
+        frames.push(b);
+        if (frames.length >= 720) { frames = frames.filter((_, i) => i % 2 === 0); every *= 2; }
+      }, 'image/jpeg', .7);
+    }
+    grabT = setTimeout(shoot, every);
+  };
+  shoot();
 }
 function stopCamera() {
-  clearInterval(grabT); grabT = null;
+  clearTimeout(grabT); grabT = null;
   if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; }
   const f = frames; frames = []; return f;
 }
@@ -827,8 +839,8 @@ async function startFocus() {
 }
 async function buildSprite(blobs) {
   if (!blobs.length) return null;
-  const MAX = 90, pick = blobs.length <= MAX ? blobs : Array.from({length: MAX}, (_, i) => blobs[Math.floor(i * blobs.length / MAX)]);
-  const n = pick.length, cols = Math.min(10, n), rows = Math.ceil(n / cols), w = 240, h = 320;
+  const MAX = 360, pick = blobs.length <= MAX ? blobs : Array.from({length: MAX}, (_, i) => blobs[Math.floor(i * blobs.length / MAX)]);
+  const n = pick.length, cols = Math.min(10, n), rows = Math.ceil(n / cols), w = 180, h = 240;
   const c = document.createElement('canvas'); c.width = cols * w; c.height = rows * h;
   const x = c.getContext('2d');
   for (let i = 0; i < n; i++) {
