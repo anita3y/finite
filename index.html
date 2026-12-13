@@ -241,7 +241,8 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .cosheet .hd .pp{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:5px 11px;border-radius:999px;background:linear-gradient(120deg,#A9B8FF,#E9A4CC,#F6C1A8)}
 .cosheet .hd b{flex:1;font-weight:500;color:#3A3A3C;font-size:15px}
 .cosheet .hd button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(118,118,128,.12);color:#3A3A3C;font-size:16px;cursor:pointer}
-#whopCo{min-height:360px;border-radius:18px;overflow:hidden}
+#whopCo{min-height:360px;border-radius:20px;overflow:hidden;background:#fff;width:100%}
+#whopCo>*,#whopCo iframe{width:100%!important;max-width:none!important;display:block;border:0}
 .coload{display:flex;align-items:center;justify-content:center;height:360px;color:#8E8E93;font-size:14px}
 .lockwrap{position:relative}
 .lockwrap.locked .donut,.lockwrap.locked .leg{filter:blur(9px) saturate(1.2);opacity:.75;pointer-events:none;user-select:none}
@@ -1201,7 +1202,7 @@ let tierSel = 'yearly';
 function openPlus() {
   haptic('medium');
   let sh = $('cosheet');
-  if (!sh) { (document.querySelector('.phone') || document.body).insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>See where your time really goes</b><button id="coClose" aria-label="Close">✕</button></div><div id="coBody"></div></div></div>`); sh = $('cosheet');
+  if (!sh) { (document.querySelector('.phone') || document.body).insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>Your time, understood</b><button id="coClose" aria-label="Close">✕</button></div><div id="coBody"></div></div></div>`); sh = $('cosheet');
     sh.addEventListener('click', e => { if (e.target === sh || e.target.id === 'coClose') return closeCheckout(); const t = e.target.closest('[data-tier]'); if (t) { tierSel = t.dataset.tier; haptic('select'); paintTiers(); } if (e.target.closest('#coGo')) goCheckout(e.target.closest('#coGo')); }); }
   paintTiers();
   requestAnimationFrame(() => sh.classList.add('on'));

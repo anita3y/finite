@@ -31,7 +31,7 @@ export async function POST(request) {
         product_id: process.env.WHOP_PRODUCT_ID || 'prod_WepJ110fiNVL0',
         title: T.title,
         description: 'See where your focus went, every month.',
-        initial_price: T.price,
+        initial_price: 0,
         renewal_price: T.price,
         billing_period: T.days,
         currency: 'usd',
