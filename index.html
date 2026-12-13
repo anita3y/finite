@@ -267,6 +267,20 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .ppl .who2{flex:1;display:flex;flex-direction:column}.ppl .who2 b{font-size:15px;font-weight:500;color:#2C2C2E}.ppl .who2 span{font-size:13px;color:#8E8E93}
 .follow{height:34px;padding:0 14px;border-radius:17px;border:0;font-size:13px;font-weight:600;cursor:pointer;background:rgba(36,36,40,.85);color:#fff}
 .follow.on{background:rgba(118,118,128,.14);color:#3A3A3C}
+.livep{position:relative}
+.livep .dotl{position:absolute;top:44px;right:8px;width:13px;height:13px;border-radius:50%;background:#34C759;border:2.5px solid #fff}
+.livep .ring.off{background:transparent}
+.livep span.st{font-size:11px;color:#8E8E93;margin-top:-4px}
+.livep .pb{height:28px;padding:0 12px;border:0;border-radius:999px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;background:rgba(118,118,128,.12);color:#3A3A3C;transition:transform .35s var(--spring),background .3s var(--io)}
+.livep .pb.join{background:linear-gradient(120deg,#A9B8FF,#E9A4CC,#F6C1A8);color:#fff}
+.livep .pb.done{background:rgba(52,199,89,.14);color:#248A3D}
+.livep .pb:active{transform:scale(.9)}
+.pingbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);z-index:90;width:min(400px,calc(100% - 20px));transform:translate(-50%,-140%);transition:transform .7s var(--spring);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:24px;background:rgba(250,249,252,.82);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);border:1px solid rgba(255,255,255,.8);box-shadow:0 14px 40px rgba(40,30,60,.2)}
+.pingbar.on{transform:translate(-50%,0)}
+.pingbar .tx{flex:1;display:flex;flex-direction:column;min-width:0}
+.pingbar .tx b{font-size:15px;font-weight:600;color:#1C1C1E}
+.pingbar .tx span{font-size:13px;color:#8E8E93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pingbar button{height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(36,36,40,.86);color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
 .liverow{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .liverow::-webkit-scrollbar{display:none}
 .livep{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:64px;animation:rise .6s var(--spring) both}
@@ -575,9 +589,18 @@ addEventListener('resize', sizeFocus);
 
 // ---------- render: friends ----------
 function renderFeed() {
-  const live = S.live.map(s => {
-    const p = S.profiles[s.user_id], m = Math.max(1, Math.round((Date.now() - new Date(s.started_at)) / 60000));
-    return `<div class="livep"><span class="ring">${av(p, 54)}</span><b>${esc(p?.name || '')}</b><span>● ${short(m)}</span></div>`;
+  const today = localDay(new Date());
+  const postedToday = new Set(S.posts.filter(p => localDay(p.created_at) === today).map(p => p.user_id));
+  const liveBy = {}; S.live.forEach(x => liveBy[x.user_id] = x);
+  S.nudged = S.nudged || {};
+  const fr = [...S.friends].sort((a, b) => (liveBy[b.id] ? 1 : 0) - (liveBy[a.id] ? 1 : 0));
+  const live = fr.map((p, i) => {
+    const ls = liveBy[p.id];
+    if (ls) { const m = Math.max(1, Math.round((Date.now() - new Date(ls.started_at)) / 60000));
+      return `<div class="livep" style="animation-delay:${i*.05}s"><span class="ring">${av(p, 54)}</span><i class="dotl"></i><b>${esc((p.name||'').split(' ')[0])}</b><span class="st">${short(m)}</span><button class="pb join" data-join="${p.id}">Join</button></div>`; }
+    const done = S.nudged[p.id] && Date.now() - S.nudged[p.id] < 20*60e3;
+    const st = postedToday.has(p.id) ? 'posted' : 'not yet';
+    return `<div class="livep" style="animation-delay:${i*.05}s"><span class="ring off">${av(p, 54)}</span><b>${esc((p.name||'').split(' ')[0])}</b><span class="st">${st}</span><button class="pb ${done ? 'done' : ''}" data-nudge="${p.id}">${done ? 'Nudged' : 'Nudge 👋'}</button></div>`;
   }).join('');
   const posts = S.posts.map((p, i) => {
     const author = S.profiles[p.user_id] || (p.user_id === S.uid ? S.me : null);
@@ -596,7 +619,7 @@ function renderFeed() {
     </div>`;
   }).join('');
   $('pFeed').innerHTML = head(2)
-    + (live ? `<div class="card" style="gap:10px"><span class="date">Focusing now</span><div class="liverow">${live}</div></div>` : '')
+    + (live ? `<div class="card" style="gap:10px"><span class="date">${S.live.length ? S.live.length + ' focusing now' : 'Your friends'}</span><div class="liverow">${live}</div></div>` : '')
     + (posts || `<div class="card"><div class="empty">${S.friends.length ? 'No posts yet. Post your day and it shows up here.' : 'Add friends from the You tab to see their days here.'}</div></div>`);
 }
 
@@ -799,6 +822,8 @@ $('app').addEventListener('click', async e => {
   if (b.id === 'focusBtn') return S.start ? stopFocus() : startFocus();
   if (b.id === 'durBtn') { const o = [0, 25, 45, 60, 90]; S.dur = o[(o.indexOf(S.dur) + 1) % o.length]; b.querySelector('span').textContent = S.dur ? S.dur + 'm' : 'Open'; paintClock(true); return; }
   if (b.id === 'flipBtn') { flipCam(); return; }
+  if (b.dataset.nudge) { sendNudge(b); return; }
+  if (b.dataset.join) { haptic('success'); setTab(1, true); return; }
   if (b.id === 'unlockBtn') { startCheckout(b); return; }
   if (b.id === 'signout') { await sb.auth.signOut(); location.reload(); return; }
   if (b.dataset.follow) return toggleFollow(b.dataset.follow, b);
@@ -1135,6 +1160,50 @@ async function awaitPlus() {
   }
   toast('Payment received. Unlock may take a minute.');
 }
+
+async function sendNudge(b) {
+  const to = b.dataset.nudge;
+  if (S.nudged?.[to] && Date.now() - S.nudged[to] < 20*60e3) { toast('Already nudged'); return; }
+  b.textContent = 'Nudged'; b.classList.add('done'); haptic('success');
+  S.nudged = S.nudged || {}; S.nudged[to] = Date.now();
+  const { error } = await sb.from('nudges').insert({ from_id: S.uid, to_id: to, kind: 'nudge' });
+  if (error) { delete S.nudged[to]; b.textContent = 'Nudge 👋'; b.classList.remove('done'); toast('Could not nudge. Try again.'); haptic('heavy'); }
+  else toast(`Nudged ${(S.profiles[to]?.name || 'them').split(' ')[0]}`);
+}
+const pingQ = [];
+function showPing(p, title, body, btn, act) {
+  pingQ.push({p, title, body, btn, act}); if (pingQ.length === 1) nextPing();
+}
+function nextPing() {
+  const it = pingQ[0]; if (!it) return;
+  let el = $('pingbar'); if (!el) { document.body.insertAdjacentHTML('beforeend', '<div class="pingbar" id="pingbar" role="status"></div>'); el = $('pingbar'); }
+  el.innerHTML = `${av(it.p, 40)}<span class="tx"><b>${esc(it.title)}</b><span>${esc(it.body)}</span></span><button id="pingAct">${esc(it.btn)}</button>`;
+  $('pingAct').onclick = () => { haptic('success'); it.act(); hide(); };
+  requestAnimationFrame(() => el.classList.add('on'));
+  haptic('success');
+  const hide = () => { clearTimeout(el._t); el.classList.remove('on'); setTimeout(() => { pingQ.shift(); nextPing(); }, 650); };
+  clearTimeout(el._t); el._t = setTimeout(hide, 5200);
+}
+let seenLive = null;
+async function pollPings() {
+  if (!S.uid || document.hidden) return;
+  const ids = [...S.friendIds];
+  const [{ data: nd }, { data: lv }] = await Promise.all([
+    sb.from('nudges').select('*').eq('to_id', S.uid).eq('seen', false).gte('created_at', new Date(Date.now() - 3*3600e3).toISOString()).order('created_at'),
+    ids.length ? sb.from('sessions').select('*').in('user_id', ids).is('ended_at', null).gte('started_at', new Date(Date.now() - 6*3600e3).toISOString()) : Promise.resolve({ data: [] })
+  ]);
+  if (nd?.length) {
+    await sb.from('nudges').update({ seen: true }).in('id', nd.map(n => n.id));
+    nd.forEach(n => { const p = S.profiles[n.from_id]; showPing(p, `${(p?.name || 'A friend').split(' ')[0]} nudged you 👋`, 'Focus with me?', 'Start focus', () => setTab(1, true)); });
+  }
+  const live = lv || [];
+  if (seenLive) live.filter(x => !seenLive.has(x.id)).forEach(x => { const p = S.profiles[x.user_id]; showPing(p, `${(p?.name || 'A friend').split(' ')[0]} started focusing`, x.label ? `${x.label} · Join them?` : 'Join them?', 'Join', () => setTab(1, true)); });
+  seenLive = new Set(live.map(x => x.id));
+  const changed = JSON.stringify(S.live.map(x => x.id).sort()) !== JSON.stringify(live.map(x => x.id).sort());
+  if (changed) { S.live = live; renderFeed(); }
+}
+setInterval(pollPings, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollPings(); });
 
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
