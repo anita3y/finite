@@ -21,16 +21,20 @@ export async function POST(request) {
       environment: process.env.WHOP_ENVIRONMENT === 'production' ? WhopEnvironment.Production : WhopEnvironment.Sandbox,
     });
     const origin = new URL(request.url).origin;
+    let tier = 'yearly'; try { tier = (await request.json()).tier === 'monthly' ? 'monthly' : 'yearly'; } catch (_) {}
+    const T = tier === 'monthly' ? { title: 'Finite+ Monthly', price: 3.99, days: 30 } : { title: 'Finite+ Yearly', price: 29.99, days: 365 };
     const cfg = await whop.checkoutConfigurations.create({
       ...(process.env.WHOP_ACCOUNT_ID ? { account_id: process.env.WHOP_ACCOUNT_ID } : {}),
-      metadata: { finite_user_id: user.id },
+      metadata: { finite_user_id: user.id, tier },
       redirect_url: `${origin}/?plus=1`,
       variant: {
-        title: 'Finite+',
+        title: T.title,
         description: 'See where your focus went, every month.',
-        initial_price: 4.99,
+        initial_price: T.price,
+        renewal_price: T.price,
+        billing_period: T.days,
         currency: 'usd',
-        billing_type: 'one_time',
+        billing_type: 'renewal',
       },
     });
     return json({ url: cfg.purchase_url, id: cfg.id, plan: cfg.variant?.id || null, env: process.env.WHOP_ENVIRONMENT === 'production' ? 'production' : 'sandbox' });

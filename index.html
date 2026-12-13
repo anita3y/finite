@@ -215,6 +215,22 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .sheet .x{align-self:flex-end;width:40px;height:40px;border-radius:20px;border:0;background:rgba(0,0,0,.06);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .streak{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .streak .n{font-size:96px;font-weight:300;letter-spacing:-.06em;line-height:.95;background:linear-gradient(135deg,#F28DC0,#FFB27A 45%,#B79BFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.phead{position:relative}
+.pluspill{position:absolute;right:4px;top:-2px;height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.28);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);color:#fff!important;font:600 13px Inter,system-ui,sans-serif!important;letter-spacing:.01em;text-shadow:none!important;display:flex;align-items:center;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(120,60,130,.15);transition:transform .35s var(--spring)}
+.pluspill:active{transform:scale(.92)}
+.tiers{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.tier{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;border:1.5px solid rgba(118,118,128,.16);background:#fff;cursor:pointer;text-align:left;font:inherit;transition:border-color .3s var(--io),transform .35s var(--spring),box-shadow .3s var(--io)}
+.tier:active{transform:scale(.97)}
+.tier.on{border-color:#C9A3E6;box-shadow:0 0 0 4px rgba(233,164,204,.18)}
+.tier .rad{width:20px;height:20px;border-radius:50%;border:1.5px solid #C7C7CC;flex:none;transition:all .3s var(--io)}
+.tier.on .rad{border:6px solid #D69BD0}
+.tier b{display:block;font-size:16px;font-weight:600;color:#1C1C1E}
+.tier small{font-size:13px;color:#8E8E93}
+.tier em{margin-left:auto;font-style:normal;font-size:16px;font-weight:600;color:#1C1C1E;text-align:right}
+.tier em i{display:block;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:linear-gradient(120deg,#A9B8FF,#E9A4CC,#F6C1A8);border-radius:999px;padding:2px 7px;margin-top:3px}
+.perks{display:flex;flex-direction:column;gap:6px;margin:0 2px 14px;font-size:14px;color:#3A3A3C}
+.cogo{width:100%;height:50px;border:0;border-radius:999px;background:rgba(36,36,40,.88);color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .35s var(--spring)}
+.cogo:active{transform:scale(.96)}
 .cosheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,30,0);transition:background .45s var(--io);pointer-events:none}
 .cosheet.on{background:rgba(20,16,30,.32);pointer-events:auto}
 .cosheet .pane{width:100%;max-width:430px;max-height:88%;overflow:auto;background:rgba(250,249,252,.92);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border-radius:30px 30px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .6s var(--spring);box-shadow:0 -10px 40px rgba(40,30,60,.18)}
@@ -528,7 +544,7 @@ function place(list, y, H) {
   });
 }
 const firstName = () => (S.me?.name || '').split(' ')[0] || 'there';
-const head = t => `<div class="phead">${t === 0 ? `<span>Hi, ${esc(firstName())}</span>` : ''}<h1>${['Here’s your day so far','Focus','Friends','You'][t]}</h1></div>`;
+const head = t => `<div class="phead">${S.me?.plus ? `<span class="pluspill on" aria-label="Finite+ member">Finite+ ✓</span>` : `<button class="pluspill" id="plusBtn" aria-label="Get Finite+">Finite+</button>`}${t === 0 ? `<span>Hi, ${esc(firstName())}</span>` : ''}<h1>${['Here’s your day so far','Focus','Friends','You'][t]}</h1></div>`;
 
 // ---------- derived data ----------
 const todayKey = () => localDay(new Date());
@@ -676,7 +692,7 @@ function donutCard(){
     <div class="donut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(118,118,128,.08)" stroke-width="26"/>${segs}</svg>
       <div class="ctr"><b>${tot?f(tot):'0m'}</b><span>focused</span></div></div>
     <div class="leg">${rows.map((x,i)=>`<div style="animation-delay:${.3+i*.05}s"><i style="background:${C[i]}"></i><b>${esc(x.name)}</b><em>${f(x.m)}</em><em class="pc">${Math.round(x.m/tot*100)}%</em></div>`).join('') || '<div class="empty" style="justify-content:center;color:#8E8E93;font-size:14px">Name a focus session to see it here.</div>'}</div>
-    ${S.me?.plus ? '' : `<div class="lockov"><span class="pp">Finite+</span><p>See where your focus went each month.</p><button class="unlock" id="unlockBtn">Unlock for $4.99</button></div>`}
+    ${S.me?.plus ? '' : `<div class="lockov"><span class="pp">Finite+</span><p>See where your focus went each month.</p><button class="unlock" id="unlockBtn">Get Finite+</button></div>`}
     </div>
   </div>`;
 }
@@ -874,7 +890,7 @@ $('app').addEventListener('click', async e => {
   if (b.id === 'flipBtn') { flipCam(); return; }
   if (b.dataset.nudge) { sendNudge(b); return; }
   if (b.dataset.join) { haptic('success'); setTab(1, true); return; }
-  if (b.id === 'unlockBtn') { startCheckout(b); return; }
+  if (b.id === 'unlockBtn' || b.id === 'plusBtn') { openPlus(); return; }
   if (b.id === 'signout') { await sb.auth.signOut(); location.reload(); return; }
   if (b.dataset.follow) return toggleFollow(b.dataset.follow, b);
   if (b.dataset.cmt) {
@@ -1179,26 +1195,40 @@ setInterval(() => {
 }, 5000);
 setInterval(refreshSocial, 20000);
 
-async function startCheckout(btn) {
-  btn.disabled = true; btn.textContent = 'Opening checkout…'; haptic('medium');
+const TIERS = { monthly: { name: 'Monthly', price: '$3.99', per: '/ month' }, yearly: { name: 'Yearly', price: '$29.99', per: '/ year', save: 'Save 37%' } };
+let tierSel = 'yearly';
+function openPlus() {
+  haptic('medium');
+  let sh = $('cosheet');
+  if (!sh) { document.body.insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>See where your time really goes</b><button id="coClose" aria-label="Close">✕</button></div><div id="coBody"></div></div></div>`); sh = $('cosheet');
+    sh.addEventListener('click', e => { if (e.target === sh || e.target.id === 'coClose') return closeCheckout(); const t = e.target.closest('[data-tier]'); if (t) { tierSel = t.dataset.tier; haptic('select'); paintTiers(); } if (e.target.closest('#coGo')) goCheckout(e.target.closest('#coGo')); }); }
+  paintTiers();
+  requestAnimationFrame(() => sh.classList.add('on'));
+}
+function paintTiers() {
+  $('coBody').innerHTML = `<div class="perks"><span>✦ Monthly focus breakdown by project</span><span>✦ Full timelapse history</span><span>✦ PLUS badge on your profile</span></div>
+    <div class="tiers">${Object.entries(TIERS).map(([k, t]) => `<button class="tier ${tierSel === k ? 'on' : ''}" data-tier="${k}"><span class="rad"></span><span><b>${t.name}</b><small>Cancel anytime</small></span><em>${t.price}<small style="display:block;font-weight:400">${t.per}</small>${t.save ? `<i>${t.save}</i>` : ''}</em></button>`).join('')}</div>
+    <button class="cogo" id="coGo">Continue</button>`;
+}
+async function goCheckout(btn) {
+  btn.disabled = true; btn.textContent = 'Opening secure checkout…'; haptic('medium');
   let j;
   try {
     const { data: { session } } = await sb.auth.getSession();
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { authorization: 'Bearer ' + session.access_token } });
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { authorization: 'Bearer ' + session.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ tier: tierSel }) });
     j = await r.json();
     if (!r.ok || !j.url) throw new Error(j.error || 'Checkout failed');
-  } catch (e) { btn.disabled = false; btn.textContent = 'Unlock for $4.99'; toast(e.message || 'Checkout failed'); haptic('heavy'); return; }
-  btn.disabled = false; btn.textContent = 'Unlock for $4.99';
+  } catch (e) { btn.disabled = false; btn.textContent = 'Continue'; toast(e.message || 'Checkout failed'); haptic('heavy'); return; }
   if (!j.plan || !(await embedCheckout(j))) location.href = j.url;
 }
+function startCheckout() { openPlus(); }
 function loadWhop() {
   if (window.WhopElements) return Promise.resolve();
   return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.whop.com/elements/amber/elements.js'; sc.setAttribute('data-whop-elements', ''); sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); setTimeout(() => no(new Error('timeout')), 8000); });
 }
 async function embedCheckout(j) {
-  let sh = $('cosheet');
-  if (!sh) { document.body.insertAdjacentHTML('beforeend', `<div class="cosheet" id="cosheet"><div class="pane"><div class="grab"></div><div class="hd"><span class="pp">Finite+</span><b>$4.99 · see where your focus went</b><button id="coClose" aria-label="Close">✕</button></div><div id="whopCo"><div class="coload">Loading secure checkout…</div></div></div></div>`); sh = $('cosheet'); sh.addEventListener('click', e => { if (e.target === sh || e.target.id === 'coClose') closeCheckout(); }); }
-  requestAnimationFrame(() => sh.classList.add('on'));
+  const body = $('coBody'); if (!body) return false;
+  body.innerHTML = '<div id="whopCo"><div class="coload">Loading secure checkout…</div></div>';
   try {
     await loadWhop();
     const W = window.WhopElements({ environment: j.env === 'production' ? 'production' : 'sandbox' });
@@ -1208,7 +1238,7 @@ async function embedCheckout(j) {
     const el = h && typeof h.create === 'function' ? h.create('checkout') : h;
     el.mount('#whopCo');
     return true;
-  } catch (e) { console.warn('embed failed, using hosted checkout', e); closeCheckout(); return false; }
+  } catch (e) { console.warn('embed failed, using hosted checkout', e); return false; }
 }
 function closeCheckout() { const sh = $('cosheet'); if (sh) sh.classList.remove('on'); }
 async function awaitPlus() {
