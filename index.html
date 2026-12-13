@@ -763,7 +763,7 @@ $('pick').addEventListener('change', () => {
       if (error) { toast('Photo upload failed'); return; }
       const url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + '?v=' + Date.now();
       await sb.from('profiles').update({avatar_url: url}).eq('id', S.uid);
-      S.me.avatar_url = url; renderAll(); toast('Photo updated');
+      S.me.avatar_url = url; renderAll(); haptic('success'); toast('Photo updated');
     }, 'image/jpeg', .85);
   };
   r.readAsDataURL(file); $('pick').value = '';
@@ -855,7 +855,7 @@ async function stopFocus() {
   }
   $('saving').classList.remove('on');
   renderToday(); renderProfile(); renderFocus();
-  toast('Timelapse added to your day');
+  haptic('success'); toast('Timelapse added to your day');
 }
 
 // ---------- onboarding + auth ----------
@@ -887,7 +887,7 @@ $('onb').addEventListener('click', e => {
   if (b.dataset.follow) { toggleFollow(b.dataset.follow, b); return; }
   if (b.id === 'onbDone') enterApp();
 });
-const showErr = (id, msg) => { const el = $(id); el.textContent = msg; el.hidden = !msg; };
+const showErr = (id, msg) => { const el = $(id); el.textContent = msg; el.hidden = !msg; if (msg) haptic('heavy'); };
 $('fSignup').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('suName').value.trim(), username = $('suUser').value.trim().toLowerCase(), email = $('suEmail').value.trim(), password = $('suPass').value;
@@ -897,7 +897,7 @@ $('fSignup').addEventListener('submit', async e => {
   const { data, error } = await sb.auth.signUp({email, password, options: {data: {name, username}}});
   if (error) { showErr('suErr', /database error/i.test(error.message) ? 'That username is taken. Try another.' : error.message); return; }
   if (!data.session) { showErr('suErr', 'Check your email to confirm, then log in.'); return; }
-  S.uid = data.user.id; await loadAll(); go('connect');
+  S.uid = data.user.id; await loadAll(); haptic('success'); go('connect');
 });
 $('fLogin').addEventListener('submit', async e => {
   e.preventDefault();
@@ -909,6 +909,7 @@ $('fLogin').addEventListener('submit', async e => {
 async function enterApp() {
   await loadAll();
   renderAll(); setTab(0, false);
+  haptic('success');
   $('onb').classList.add('gone');
   setTimeout(() => { $('onb').style.display = 'none'; }, 700);
 }
