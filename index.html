@@ -284,6 +284,13 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .pingbar .tx b{font-size:15px;font-weight:600;color:#1C1C1E}
 .pingbar .tx span{font-size:13px;color:#8E8E93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pingbar button{height:34px;padding:0 14px;border:0;border-radius:999px;background:rgba(36,36,40,.86);color:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
+.livep .pb{white-space:nowrap}
+.nudgemsg{height:0;overflow:hidden;opacity:0;text-align:center;font-size:14px;color:#3A3A3C;transition:height .45s var(--io),opacity .35s var(--io),margin .45s var(--io)}
+.nudgemsg.on{height:22px;opacity:1;margin-top:2px}
+.flyav{position:fixed;z-index:95;pointer-events:none;border-radius:50%;box-shadow:0 0 0 3px #fff,0 10px 24px rgba(60,40,90,.28)}
+.flyav .av{display:block}
+.wave{position:fixed;z-index:96;pointer-events:none;font-size:26px}
+.spark{position:fixed;z-index:94;width:8px;height:8px;border-radius:50%;pointer-events:none}
 .liverow{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .liverow::-webkit-scrollbar{display:none}
 .livep{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:64px;animation:rise .6s var(--spring) both}
@@ -622,7 +629,7 @@ function renderFeed() {
     </div>`;
   }).join('');
   $('pFeed').innerHTML = head(2)
-    + (live ? `<div class="card" style="gap:10px"><span class="date">${S.live.length ? S.live.length + ' focusing now' : 'Your friends'}</span><div class="liverow">${live}</div></div>` : '')
+    + (live ? `<div class="card" style="gap:10px"><span class="date">${S.live.length ? S.live.length + ' focusing now' : 'Your friends'}</span><div class="liverow">${live}</div><div class="nudgemsg" id="nudgeMsg"></div></div>` : '')
     + (posts || `<div class="card"><div class="empty">${S.friends.length ? 'No posts yet. Post your day and it shows up here.' : 'Add friends from the You tab to see their days here.'}</div></div>`);
 }
 
@@ -1171,14 +1178,64 @@ async function awaitPlus() {
   toast('Payment received. Unlock may take a minute.');
 }
 
+function nudgeMsg(t) {
+  const m = $('nudgeMsg'); if (!m) return;
+  m.textContent = t; m.classList.add('on');
+  clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 2600);
+}
+function nudgeFly(btn) {
+  const tgt = btn.closest('.livep')?.querySelector('.av'); if (!tgt) return;
+  const br = btn.getBoundingClientRect(), tr = tgt.getBoundingClientRect(), sz = 34;
+  const fly = document.createElement('span'); fly.className = 'flyav'; fly.innerHTML = av(S.me, sz);
+  fly.style.left = (br.left + br.width/2 - sz/2) + 'px'; fly.style.top = (br.top - sz/2) + 'px';
+  document.body.appendChild(fly);
+  const dx = tr.left + tr.width*.18 - (br.left + br.width/2 - sz/2), dy = tr.top + tr.height*.55 - (br.top - sz/2);
+  const a = fly.animate([
+    { transform: 'translate(0,0) scale(0)', offset: 0 },
+    { transform: 'translate(0,-14px) scale(1.2)', offset: .18 },
+    { transform: `translate(${dx*.45}px,${dy - 46}px) scale(1) rotate(-8deg)`, offset: .5 },
+    { transform: `translate(${dx}px,${dy}px) scale(1) rotate(-14deg)`, offset: .68 },
+    { transform: `translate(${dx - 10}px,${dy + 2}px) scale(.95) rotate(4deg)`, offset: .8 },
+    { transform: `translate(${dx - 4}px,${dy}px) scale(.9) rotate(0)`, offset: .9, opacity: 1 },
+    { transform: `translate(${dx - 4}px,${dy + 6}px) scale(.3)`, opacity: 0 }
+  ], { duration: 1150, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+  setTimeout(() => {
+    haptic('success');
+    tgt.animate([
+      { transform: 'scale(1) rotate(0)' }, { transform: 'scale(.86,1.08) rotate(9deg)', offset: .25 },
+      { transform: 'scale(1.1,.94) rotate(-7deg)', offset: .5 }, { transform: 'scale(.98) rotate(3deg)', offset: .75 }, { transform: 'scale(1) rotate(0)' }
+    ], { duration: 620, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    const cx = tr.left + tr.width/2, cy = tr.top + tr.height/2;
+    const w = document.createElement('span'); w.className = 'wave'; w.textContent = '👋';
+    w.style.left = (tr.right - 18) + 'px'; w.style.top = (tr.top - 18) + 'px'; document.body.appendChild(w);
+    w.animate([
+      { transform: 'scale(0) rotate(0)', opacity: 0 }, { transform: 'scale(1.35) rotate(-18deg)', opacity: 1, offset: .25 },
+      { transform: 'scale(1) rotate(16deg)', offset: .45 }, { transform: 'scale(1) rotate(-14deg)', offset: .62 },
+      { transform: 'scale(1) rotate(10deg)', offset: .78, opacity: 1 }, { transform: 'translateY(-16px) scale(.8) rotate(0)', opacity: 0 }
+    ], { duration: 1300, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' }).onfinish = () => w.remove();
+    const cs = ['#A9B8FF', '#E9A4CC', '#F6C1A8', '#CDB6FF', '#9FD8C4'];
+    for (let i = 0; i < 10; i++) {
+      const sp = document.createElement('span'); sp.className = 'spark'; sp.style.background = cs[i % cs.length];
+      sp.style.left = (cx - 4) + 'px'; sp.style.top = (cy - 4) + 'px'; document.body.appendChild(sp);
+      const ang = (i / 10) * Math.PI * 2 + Math.random() * .4, d = 40 + Math.random() * 22;
+      sp.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px) scale(.2)`, opacity: 0 }],
+        { duration: 700 + Math.random()*200, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+    }
+  }, 1150 * .68);
+  a.onfinish = () => fly.remove();
+}
 async function sendNudge(b) {
-  const to = b.dataset.nudge;
-  if (S.nudged?.[to] && Date.now() - S.nudged[to] < 20*60e3) { toast('Already nudged'); return; }
-  b.textContent = 'Nudged'; b.classList.add('done'); haptic('success');
+  const to = b.dataset.nudge, first = (S.profiles[to]?.name || 'them').split(' ')[0];
+  if (S.nudged?.[to] && Date.now() - S.nudged[to] < 20*60e3) {
+    b.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 360, easing: 'ease-in-out' });
+    haptic('light'); nudgeMsg(`You already nudged ${first}. Give them a sec.`); return;
+  }
+  haptic('medium');
   S.nudged = S.nudged || {}; S.nudged[to] = Date.now();
+  nudgeFly(b);
+  setTimeout(() => { b.textContent = 'Nudged'; b.classList.add('done'); b.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.12)', offset: .6 }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.34,1.56,.64,1)' }); nudgeMsg(`You nudged ${first} 👋`); }, 820);
   const { error } = await sb.from('nudges').insert({ from_id: S.uid, to_id: to, kind: 'nudge' });
-  if (error) { delete S.nudged[to]; b.textContent = 'Nudge 👋'; b.classList.remove('done'); toast('Could not nudge. Try again.'); haptic('heavy'); }
-  else toast(`Nudged ${(S.profiles[to]?.name || 'them').split(' ')[0]}`);
+  if (error) { delete S.nudged[to]; setTimeout(() => { b.textContent = 'Nudge 👋'; b.classList.remove('done'); nudgeMsg('Could not nudge. Try again.'); }, 900); haptic('heavy'); }
 }
 const pingQ = [];
 function showPing(p, title, body, btn, act) {
