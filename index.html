@@ -79,7 +79,9 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .fbar{position:absolute;left:0;right:0;bottom:24px;display:flex;align-items:center;justify-content:space-evenly;z-index:3}
 .fside{width:56px;height:56px;border-radius:28px;border:0;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;cursor:pointer}
 .fside:disabled{opacity:.35}
-.shutter{width:90px;height:90px;border-radius:50%;border:0;padding:0;background:none;position:relative;cursor:pointer;flex:none}
+.shutter{width:90px;height:90px;border-radius:50%;border:0;padding:0;background:none;position:relative;z-index:2;cursor:pointer;flex:none;transform:translateZ(0);will-change:transform;isolation:isolate}
+.fbar{transform:translateZ(0)}
+.camv{z-index:0}
 .shutter::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.9) 0 1.6deg,transparent 1.6deg 8deg);-webkit-mask:radial-gradient(circle,transparent 39px,#000 40px,#000 44px,transparent 45px);mask:radial-gradient(circle,transparent 39px,#000 40px,#000 44px,transparent 45px)}
 .shutter i{position:absolute;inset:11px;border-radius:50%;background:linear-gradient(135deg,#A9B8FF,#E9A4CC 55%,#F6C1A8);box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:inset .5s var(--spring),border-radius .5s var(--spring),background .5s var(--io)}
 .shutter.rec i{inset:28px;border-radius:10px;background:#FF453A}
