@@ -28,6 +28,7 @@ export async function POST(request) {
       metadata: { finite_user_id: user.id, tier },
       redirect_url: `${origin}/?plus=1`,
       variant: {
+        product_id: process.env.WHOP_PRODUCT_ID || 'prod_WepJ110fiNVL0',
         title: T.title,
         description: 'See where your focus went, every month.',
         initial_price: T.price,
@@ -40,6 +41,7 @@ export async function POST(request) {
     return json({ url: cfg.purchase_url, id: cfg.id, plan: cfg.variant?.id || null, env: process.env.WHOP_ENVIRONMENT === 'production' ? 'production' : 'sandbox' });
   } catch (e) {
     console.error('checkout error', e);
-    return json({ error: e?.message || 'Checkout failed' }, 500);
+    const msg = e?.body?.error?.message || e?.message || 'Checkout failed';
+    return json({ error: msg.slice(0, 160) }, 500);
   }
 }
