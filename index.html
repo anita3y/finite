@@ -190,6 +190,22 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .dim i{width:8px;height:8px;border-radius:4px;background:#FF453A;animation:blink 1.4s var(--io) infinite}
 .peekbg{position:absolute;inset:0;z-index:11;background:rgba(236,235,239,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s var(--io);display:flex;align-items:center;justify-content:center;padding:24px}
 .peekbg.on{opacity:1;pointer-events:auto}
+.tbar{display:flex;gap:4px;height:10px;margin-top:-2px}
+.tbar i{border-radius:5px;transform-origin:left;animation:barin 1s var(--io) .3s both}
+.tbar .f{background:linear-gradient(90deg,#A9B8FF,#E9A4CC,#F6C1A8)}
+.tbar .p{background:rgba(118,118,128,.18);animation-delay:.45s}
+@keyframes barin{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+.peekbg.cal{display:block;padding:0}
+.peekbg .lift{position:absolute;margin:0;transform:scale(1);transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .45s var(--io);box-shadow:0 0 0 rgba(0,0,0,0);animation:none!important;z-index:2}
+.peekbg.on .lift{transform:scale(1.04);box-shadow:0 18px 44px rgba(60,40,90,.22)}
+.cmenu{position:absolute;width:250px;border-radius:14px;overflow:hidden;background:rgba(246,246,248,.86);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 18px 50px rgba(40,30,60,.22);transform-origin:top left;transform:scale(.6);opacity:0;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s var(--io);z-index:2}
+.cmenu.up{transform-origin:bottom left}
+.peekbg.on .cmenu{transform:none;opacity:1}
+.cmenu .mh{padding:10px 16px 8px;font-size:12px;color:#8E8E93;border-bottom:.5px solid rgba(60,60,67,.18)}
+.cmenu .mr{display:flex;align-items:center;justify-content:space-between;padding:11px 14px 11px 16px;font-size:16px;color:#1C1C1E;border-bottom:.5px solid rgba(60,60,67,.12)}
+.cmenu .mr:last-child{border-bottom:0}
+.cmenu .mr .ico{width:24px;height:24px;border-radius:6px}
+
 .peekcard{width:100%;background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 20px 50px rgba(60,40,90,.18);transform:scale(.92);transition:transform .5s var(--spring)}
 @media (pointer:fine){*,*::before,*::after{cursor:none!important}}
 .tapc{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:9999;opacity:0;transition:opacity .25s var(--io)}
@@ -599,7 +615,7 @@ function renderToday() {
     <div class="card" style="animation-delay:.08s">
       <span class="date">${d.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'})}</span>
       ${posted ? `<p class="say">${esc(myPostToday().summary)}</p>` : `<textarea class="sayedit" id="sayEdit" rows="3" maxlength="240" aria-label="Your day in a sentence">${esc(S.summaryDraft ?? defaultSummary())}</textarea>`}
-      <div class="stats"><div><b>${short(focusToday())}</b><span>focused</span></div><div><b>3h 02m</b><span>on phone</span></div></div>
+      <div class="stats"><div><b>${short(focusToday())}</b><span>focused</span></div><div><b>3h 02m</b><span>on phone</span></div></div><div class="tbar" aria-hidden="true"><i class="f" style="flex:${Math.max(1, focusToday())}"></i><i class="p" style="flex:182"></i></div>
       ${lapses.length ? `<div class="strip">${lapses.map(l => clip(l, '140px', 180)).join('')}</div>` : `<div class="empty">No timelapses yet. Start one from Focus.</div>`}
       <button class="cta ${posted ? 'done' : ''}" id="post">${posted ? 'Posted to friends' : 'Post your day'}</button>
     </div>`;
@@ -882,8 +898,18 @@ $('app').addEventListener('pointerdown', e => {
   lpEl = el; el.classList.add('pressing');
   lpT = setTimeout(() => {
     const [t, r, src] = el.dataset.peek.split('|');
-    $('peekcard').innerHTML = `<b>${t}</b><span>${r}</span><span class="srcl">Filled in from</span><div class="srcs">${srcKeys(t, src).map((k, i) => `<div class="src" style="animation-delay:${.12 + i*.07}s">${SRC[k][1]}${SRC[k][0]}</div>`).join('')}</div>`;
-    $('peek').classList.add('on'); $('peek').setAttribute('aria-hidden', 'false'); haptic('medium');
+    const ph = document.querySelector('.phone'), z = parseFloat(ph.style.zoom) || 1, pr = ph.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const bw = (ph.offsetWidth - ph.clientWidth) / 2;
+    const x = (er.left - pr.left) / z - bw, y = (er.top - pr.top) / z - bw, w = er.width / z, h = er.height / z;
+    const lift = el.cloneNode(true); lift.classList.add('lift'); lift.classList.remove('pressing'); lift.removeAttribute('data-peek');
+    Object.assign(lift.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', right: 'auto' });
+    const H = ph.clientHeight, up = y + h + 230 > H - 100;
+    const rows = srcKeys(t, src).map(k => `<div class="mr"><span>${SRC[k][0]}</span>${SRC[k][1]}</div>`).join('');
+    const mx = Math.min(Math.max(x, 12), ph.clientWidth - 262);
+    $('peek').className = 'peekbg cal';
+    $('peek').innerHTML = `<div class="cmenu ${up ? 'up' : ''}" style="left:${mx}px;${up ? `bottom:${H - y + 10}px` : `top:${y + h + 10}px`}"><div class="mh">${r} · Filled in from</div>${rows}</div>`;
+    $('peek').prepend(lift);
+    requestAnimationFrame(() => { $('peek').classList.add('on'); }); $('peek').setAttribute('aria-hidden', 'false'); haptic('medium');
   }, 420);
 });
 const lpEnd = () => { clearTimeout(lpT); if (lpEl) lpEl.classList.remove('pressing'); lpEl = null; };
