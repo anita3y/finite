@@ -918,7 +918,7 @@ $('app').addEventListener('pointerdown', e => {
     const rows = srcKeys(t, src).map(k => `<div class="mr"><span>${SRC[k][0]}</span>${SRC[k][1]}</div>`).join('');
     const mx = Math.min(Math.max(x, 12), ph.clientWidth - 262);
     $('peek').className = 'peekbg cal';
-    $('peek').innerHTML = `<div class="cmenu ${up ? 'up' : ''}" style="left:${mx}px;${up ? `bottom:${H - y + 10}px` : `top:${y + h + 10}px`}"><div class="mh">${r} · Filled in from</div>${rows}</div>`;
+    $('peek').innerHTML = `<div class="cmenu ${up ? 'up' : ''}" style="left:${mx}px;${up ? `bottom:${H - y + 10}px` : `top:${y + h + 10}px`}"><div class="mh">Filled in from</div>${rows}</div>`;
     $('peek').prepend(lift);
     requestAnimationFrame(() => { $('peek').classList.add('on'); }); $('peek').setAttribute('aria-hidden', 'false'); haptic('medium');
   }, 420);
