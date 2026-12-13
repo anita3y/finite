@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haptic test</title>
+<style>body{font:17px -apple-system,system-ui;padding:40px 24px;background:#F2F2F7;color:#1c1c1e;display:flex;flex-direction:column;gap:22px}
+button{height:56px;border:0;border-radius:16px;background:#2c2c2e;color:#fff;font-size:17px}
+label.row{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:16px;border-radius:16px}
+small{color:#8e8e93}</style></head><body>
+<b>Finite haptic test</b>
+<small id="ua"></small>
+<label class="row">A. Tap this real switch <input type="checkbox" switch></label>
+<button id="b">B. Tap this button (what the app does)</button>
+<button id="c">C. Tap for 3 quick ticks</button>
+<small>Tell Claude which of A, B, C you felt.</small>
+<script>
+ua.textContent=navigator.userAgent.match(/OS [\d_]+/)?.[0]?.replace(/_/g,'.')||navigator.userAgent;
+function tick(){const l=document.createElement('label'),i=document.createElement('input');l.ariaHidden='true';l.style.display='none';i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();document.head.removeChild(l);}
+b.onclick=()=>tick();
+c.onclick=()=>{tick();setTimeout(tick,120);setTimeout(tick,240);};
+</script></body></html>
