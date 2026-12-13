@@ -190,6 +190,16 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .dim i{width:8px;height:8px;border-radius:4px;background:#FF453A;animation:blink 1.4s var(--io) infinite}
 .peekbg{position:absolute;inset:0;z-index:11;background:rgba(236,235,239,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s var(--io);display:flex;align-items:center;justify-content:center;padding:24px}
 .peekbg.on{opacity:1;pointer-events:auto}
+.stk{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.stk b{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:54px;line-height:1;color:#3A3A3C}
+.stk span{font-size:15px;color:#8E8E93}
+.week{display:flex;gap:9px;justify-content:center}
+.week i{position:relative;width:34px;height:34px;border-radius:50%;background:rgba(118,118,128,.1);display:flex;align-items:center;justify-content:center;font-style:normal;animation:wkpop .55s cubic-bezier(.34,1.56,.64,1) both}
+.week i em{position:absolute;top:40px;font-style:normal;font-size:11px;font-weight:500;color:#8E8E93}
+.week i.on{background:linear-gradient(135deg,#A9B8FF,#E9A4CC,#F6C1A8);box-shadow:0 4px 12px rgba(233,164,204,.35)}
+.week i.td{box-shadow:0 0 0 2.5px #fff,0 0 0 4px #D69BD0}
+.week{margin-bottom:18px}
+@keyframes wkpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 .tbar{display:flex;gap:4px;height:10px;margin-top:-2px}
 .tbar i{border-radius:5px;transform-origin:left;animation:barin 1s var(--io) .3s both}
 .tbar .f{background:linear-gradient(90deg,#A9B8FF,#E9A4CC,#F6C1A8)}
@@ -744,7 +754,8 @@ function renderProfile() {
     <div class="card" style="align-items:center;gap:14px;padding-top:28px">
       ${av(S.me, 84, {edit: true})}
       <div style="text-align:center"><b style="font-size:18px;font-weight:600">${esc(S.me?.name || '')}</b>${S.me?.plus ? '<span class="plusbadge">PLUS</span>' : ''}<div style="font-size:13px;color:#8E8E93">@${esc(S.me?.username || '')}</div></div>
-      <div class="streak"><span class="n">${streak}</span><span style="font-size:16px">day focus streak</span></div>
+      <div class="stk"><b>${streak}</b><span>day focus streak</span></div>
+      <div class="week">${Array.from({length: 7}, (_, i) => { const d = new Date(t); d.setDate(t.getDate() - 6 + i); const on = (byDay[localDay(d)] || 0) > 0; return `<i class="${on ? 'on' : ''} ${i === 6 ? 'td' : ''}" style="animation-delay:${.2 + i*.06}s"><em>${'SMTWTFS'[d.getDay()]}</em>${on ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i>`; }).join('')}</div>
       <div class="stats" style="gap:28px;justify-content:center"><div style="align-items:center"><b>${best}</b><span>best streak</span></div><div style="align-items:center"><b>${total >= 60 ? Math.round(total/60) + 'h' : total + 'm'}</b><span>this month</span></div></div>
     </div>
     <div class="card" style="animation-delay:.06s">
