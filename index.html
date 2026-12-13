@@ -686,7 +686,7 @@ function renderFeed() {
     const lk = S.likes[p.id] || [], liked = lk.includes(S.uid), cs = S.comments[p.id] || [], open = !!S.openC[p.id];
     const mine = p.user_id === S.uid;
     const media = !ls.length ? '' : ls.length > 1 ? `<div class="strip">${ls.map(x => clip(x, '160px', 200)).join('')}</div>` : clip(ls[0], '100%', 220);
-    const chip = p.focus_minutes ? `<div class="chip" style="background:${K.purple.bg};color:${K.purple.fg}"><span><b>Focused</b><small>${ls.length} timelapse${ls.length === 1 ? '' : 's'}</small></span><em>${fmt(p.focus_minutes)}</em></div>` : '';
+    const chip = p.focus_minutes ? `<div class="chip" style="background:${K.purple.bg};color:${K.purple.fg}"><span><b>Focused</b><small>${(() => { const ph = ls.filter(x => x.n === 1).length, tl = ls.length - ph; return [tl ? `${tl} timelapse${tl === 1 ? '' : 's'}` : '', ph ? `${ph} photo${ph === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · '); })()}</small></span><em>${fmt(p.focus_minutes)}</em></div>` : '';
     return `<div class="card" style="animation-delay:${Math.min(i, 5)*.07}s">
       <div class="who">${av(author, 38)}<span style="display:flex;flex-direction:column"><b>${mine ? 'You' : esc(author?.name || 'Friend')}</b><span>${ago(p.created_at)}</span></span></div>
       ${p.summary ? `<p class="say">${esc(p.summary)}</p>` : ''}
