@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 <body>
 <style>
 .phone{width:390px;height:844px;background:#ECEBEF;color:#3A3A3C;border-radius:52px;position:relative;overflow:hidden;letter-spacing:-.01em;box-shadow:0 40px 90px rgba(0,0,0,.25);border:10px solid #0E0E0E}
-@media(max-width:430px){html,body{background:#ECEBEF;overscroll-behavior:none}.page{padding-top:max(96px,calc(env(safe-area-inset-top) + 40px))}body{padding:0;min-height:0;display:block}body>div{position:fixed;inset:0}.phone{position:fixed;inset:0;border:0;border-radius:0;width:100%;height:100%;box-shadow:none}.onb .step{padding-top:max(110px,calc(env(safe-area-inset-top) + 70px));padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 20px))}.top{padding-top:max(54px,calc(env(safe-area-inset-top) + 14px))}.tabs{bottom:max(26px,calc(env(safe-area-inset-bottom) + 8px))}}
+@media(max-width:430px){html,body{background:#ECEBEF;overscroll-behavior:none}.page{padding-top:max(96px,calc(env(safe-area-inset-top) + 40px))}body{padding:0;min-height:0;display:block}body>div{position:fixed;inset:0}.phone{position:fixed;top:0;left:0;right:0;bottom:0;border:0;border-radius:0;width:auto;height:auto;min-height:100vh;min-height:100lvh;box-shadow:none}.onb .step{padding-top:max(110px,calc(env(safe-area-inset-top) + 70px));padding-bottom:max(40px,calc(env(safe-area-inset-bottom) + 20px))}.top{padding-top:max(54px,calc(env(safe-area-inset-top) + 14px))}.tabs{bottom:max(26px,calc(env(safe-area-inset-bottom) + 8px))}}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .aura{position:absolute;left:50%;bottom:8px;width:310px;height:96px;transform:translateX(-50%);pointer-events:none;z-index:6;filter:blur(22px);opacity:.6;border-radius:50%;background:radial-gradient(40% 60% at 25% 50%,#F28DC0,transparent 75%),radial-gradient(36% 60% at 50% 50%,#FFC59E,transparent 75%),radial-gradient(40% 60% at 75% 50%,#B79BFF,transparent 75%);background-size:140% 140%,140% 140%,140% 140%;animation:flow 10s var(--io) infinite}
 .top{position:absolute;top:0;left:0;right:0;z-index:6;padding:54px 20px 26px;display:flex;align-items:flex-end;background:var(--hero);background-size:100% 460px;background-repeat:no-repeat;-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}
@@ -61,6 +61,32 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .caldate{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8E8E93;padding:0 0 10px 4px}
 .topfog{position:absolute;left:0;right:0;top:0;height:50px;z-index:5;pointer-events:none;background:var(--hero);background-size:100% 460px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);-webkit-mask:linear-gradient(#000 20%,transparent);mask:linear-gradient(#000 20%,transparent)}
 .hero{position:absolute;left:0;right:0;top:0;height:460px;background:var(--hero);background-size:100% 460px;pointer-events:none}
+#pFocus{padding-top:14px}
+@media(max-width:430px){#pFocus{padding-top:max(14px,calc(env(safe-area-inset-top) + 6px))}}
+.fcard{position:relative;flex:none;border-radius:36px;overflow:hidden;background:#141416;box-shadow:0 24px 60px rgba(60,40,90,.22);animation:rise .8s var(--spring) both}
+.fbg{position:absolute;inset:0;border-radius:0;cursor:default;opacity:.85}
+.camv.mir{transform:scaleX(-1)}.camv:not(.mir){transform:none}
+.flip{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;z-index:3;perspective:400px}
+.ft{width:58px;height:78px;border-radius:13px;background:rgba(20,20,22,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.28)}
+.ft b{font-size:54px;font-weight:500;color:#F4F1EA;font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:block;transform-origin:50% 50%}
+.ft::after{content:'';position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(0,0,0,.55)}
+.ft.tick b{animation:flipin .5s var(--io)}
+@keyframes flipin{0%{transform:rotateX(-90deg);opacity:.3}100%{transform:none;opacity:1}}
+.fcolon{display:flex;flex-direction:column;gap:12px;padding:0 1px}.fcolon i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.55)}
+.flabel{position:absolute;top:114px;left:50%;transform:translateX(-50%);width:80%;height:50px;border-radius:25px;border:0;background:rgba(20,20,22,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:17px;font-weight:500;padding:0 22px;z-index:3;outline:none;transition:background-color .4s var(--io)}
+.flabel::placeholder{color:rgba(255,255,255,.55)}
+.flabel:focus{background:rgba(20,20,22,.85)}
+.fbar{position:absolute;left:0;right:0;bottom:24px;display:flex;align-items:center;justify-content:space-evenly;z-index:3}
+.fside{width:56px;height:56px;border-radius:28px;border:0;background:rgba(20,20,22,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;cursor:pointer}
+.fside:disabled{opacity:.35}
+.shutter{width:90px;height:90px;border-radius:50%;border:0;padding:0;background:none;position:relative;cursor:pointer;flex:none}
+.shutter::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.9) 0 1.6deg,transparent 1.6deg 8deg);-webkit-mask:radial-gradient(circle,transparent 39px,#000 40px,#000 44px,transparent 45px);mask:radial-gradient(circle,transparent 39px,#000 40px,#000 44px,transparent 45px)}
+.shutter i{position:absolute;inset:11px;border-radius:50%;background:linear-gradient(135deg,#A9B8FF,#E9A4CC 55%,#F6C1A8);box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.5);transition:inset .5s var(--spring),border-radius .5s var(--spring),background .5s var(--io)}
+.shutter.rec i{inset:28px;border-radius:10px;background:#FF453A}
+.shutter.rec::before{animation:spin 10s linear infinite}
+.fcard .vprog{top:auto;bottom:0;z-index:4}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sgrid .clip{width:100%!important}
 .wrap{position:relative;display:flex;flex-direction:column;gap:12px}
 .wrap>.card{position:relative;z-index:1}
 .cardglow{position:absolute;inset:40px -40px 0;z-index:0;pointer-events:none;filter:blur(44px);opacity:.75;background:radial-gradient(30% 12% at 10% 18%,#EE8DC2,transparent 70%),radial-gradient(30% 12% at 92% 34%,#C3A2FF,transparent 70%),radial-gradient(32% 12% at 20% 55%,#FFC2A6,transparent 70%),radial-gradient(30% 12% at 88% 72%,#EE8DC2,transparent 70%),radial-gradient(34% 12% at 30% 90%,#C3A2FF,transparent 70%);animation:flow 18s var(--io) infinite;background-size:120% 120%}
@@ -388,7 +414,7 @@ function clip(l, w, h) {
   const id = 'c' + Math.random().toString(36).slice(2, 9);
   S.clips[id] = l;
   const size = w ? `width:${w};height:${h}px;` : '';
-  const btns = `<span class="bar"></span><span class="lbl">${fmt(l.min)}</span><span class="play"><svg class="pl" width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="pz" width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span>`;
+  const btns = `<span class="bar"></span><span class="lbl">${l.label ? esc(l.label) + ' · ' : ''}${fmt(l.min)}</span><span class="play"><svg class="pl" width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><svg class="pz" width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span>`;
   if (l.sprite && l.n > 0) {
     const cols = Math.min(10, l.n), rows = Math.ceil(l.n / cols);
     return `<button class="clip real" data-play data-cid="${id}" aria-label="Play ${fmt(l.min)} timelapse" style="${size}background-image:url(${esc(l.sprite)});background-size:${cols*100}% ${rows*100}%!important;background-position:0% 0%!important">${btns}</button>`;
@@ -396,7 +422,7 @@ function clip(l, w, h) {
   const g = l.g || PAL[0], spd = Math.max(1, Math.round(l.min*60/15)), pd = Math.max(.6, Math.min(4, 400/spd)).toFixed(2);
   return `<button class="clip" data-play data-cid="${id}" aria-label="Play ${fmt(l.min)} timelapse" style="--a:${g[0]};--b:${g[1]};--c:${g[2]};--pd:${pd}s;${size}">${btns}</button>`;
 }
-const sessionToClip = (s, i) => ({min: Math.max(1, s.minutes || 0), sprite: s.sprite_url, n: s.frame_count || 0, g: PAL[i % PAL.length]});
+const sessionToClip = (s, i) => ({min: Math.max(1, s.minutes || 0), sprite: s.sprite_url, n: s.frame_count || 0, g: PAL[i % PAL.length], label: s.label});
 
 // ---------- layout helpers ----------
 function layout(list) {
@@ -443,7 +469,7 @@ function renderToday() {
   const real = todaySessions().map(s => {
     const st = minsOfDay(s.started_at), live = !s.ended_at;
     const dur = live ? Math.max(1, nowM - st) : Math.max(1, s.minutes || 0);
-    return {s: st, d: Math.max(dur, 15), real: dur, t: 'Focus session', sub: 'Focus timelapse', k: 'purple', lapse: true, live};
+    return {s: st, d: Math.max(dur, 15), real: dur, t: s.label || 'Focus session', sub: 'Focus timelapse', k: 'purple', lapse: true, live};
   });
   const busy = real.map(r => [r.s, r.s + r.d]);
   const passive = PASSIVE.filter(e => e.s < nowM - 3 && !busy.some(([a, b]) => e.s < b && e.s + e.d > a))
@@ -474,23 +500,36 @@ function renderToday() {
 // ---------- render: focus ----------
 function renderFocus() {
   const on = !!S.start;
-  const lapses = doneToday().map(sessionToClip);
-  $('pFocus').innerHTML = head(1) + `
-    <div class="card" style="gap:18px;align-items:center">
-      <div class="view" style="height:330px;flex:none">
-        <div class="clip" style="--a:#F28DC0;--b:#B79BFF;--c:#FFC59E;opacity:${on ? 1 : .55};transition:opacity .6s var(--io)"></div>
-        ${on ? '<video id="camv" class="camv" playsinline muted autoplay></video>' : ''}
-        ${on ? `<span class="badge"><i></i>REC</span><span class="frames" id="frames">0 frames</span><span class="vtime" id="clock"></span>${S.dur ? '<span class="vprog" id="vprog"></span>' : ''}` : ''}
+  const clips = todaySessions().filter(s => s.ended_at).map(sessionToClip);
+  const tile = i => `<span class="ft" id="ft${i}"><b>0</b></span>`;
+  $('pFocus').innerHTML = `
+    <div class="fcard" id="fcard">
+      <div class="clip fbg" style="--a:#A9B8FF;--b:#E9A4CC;--c:#F6C1A8"></div>
+      <video id="camv" class="camv" playsinline muted autoplay></video>
+      <div class="flip" aria-label="Timer">${tile(0)}${tile(1)}<span class="fcolon"><i></i><i></i></span>${tile(2)}${tile(3)}</div>
+      <input class="flabel" id="flabel" placeholder="What’s your focus?" maxlength="40" value="${esc(S.label || '')}" ${on ? 'readonly' : ''} aria-label="What's your focus?">
+      ${on && S.dur ? '<span class="vprog" id="vprog"></span>' : ''}
+      <div class="fbar">
+        <button class="fside" id="durBtn" aria-label="Focus length" ${on ? 'disabled' : ''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M10 3h4"/></svg><span>${S.dur ? S.dur + 'm' : 'Open'}</span></button>
+        <button class="shutter ${on ? 'rec' : ''}" id="focusBtn" aria-label="${on ? 'Stop and save' : 'Start focus'}"><i></i></button>
+        <button class="fside" id="flipBtn" aria-label="Flip camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h2.5l1.6-2.2h7.8L17.5 8H20v11H4z"/><path d="M9 13.2a3 3 0 0 1 5.2-1.9M15 12.8a3 3 0 0 1-5.2 1.9"/><path d="M14.3 9.9v1.6h-1.6M9.7 16.1v-1.6h1.6"/></svg></button>
       </div>
-      ${on ? '' : `<div class="durs" role="radiogroup" aria-label="Focus length">${[[0,'Open'],[25,'25m'],[45,'45m'],[60,'1h'],[90,'90m']].map(d => `<button role="radio" aria-checked="${S.dur===d[0]}" class="${S.dur===d[0]?'on':''}" data-dur="${d[0]}">${d[1]}</button>`).join('')}</div>`}
-      <button class="cta ${on ? 'recording' : ''}" id="focusBtn" style="align-self:stretch">${on ? 'Stop and save' : 'Start focus'}</button>
     </div>
-    <div class="card" style="animation-delay:.06s">
-      <span class="date">Today's timelapses</span>
-      ${lapses.length ? `<div class="strip">${lapses.map(l => clip(l, '140px', 180)).join('')}</div>` : '<div class="empty">Your timelapses will show up here.</div>'}
+    <div class="card" style="animation-delay:.08s;margin-top:14px">
+      <span class="date">Today’s sessions</span>
+      ${clips.length ? `<div class="sgrid">${clips.map(l => clip(l, '100%', 230)).join('')}</div>` : '<div class="empty">Your timelapses will show up here.</div>'}
     </div>`;
-  paintClock();
+  sizeFocus();
+  const lb = $('flabel'); if (lb) lb.addEventListener('input', () => { S.label = lb.value; });
+  attachCam();
+  paintClock(true);
 }
+function sizeFocus() {
+  const c = $('fcard'), pg = $('pFocus'); if (!c || !pg) return;
+  const top = parseFloat(getComputedStyle(pg).paddingTop) || 0;
+  c.style.height = Math.max(420, $('app').clientHeight - top - 118) + 'px';
+}
+addEventListener('resize', sizeFocus);
 
 // ---------- render: friends ----------
 function renderFeed() {
@@ -643,6 +682,7 @@ function glide(t) {
 function setTab(t, scroll) {
   S.tab = t;
   document.querySelectorAll('.tabs [data-tab]').forEach(b => b.classList.toggle('on', +b.dataset.tab === t));
+  if (S.uid) { if (t === 1) ensureCam(); else releaseCam(); }
   if (scroll) glide(t);
 }
 const ind = { x: 0, v: 0 };
@@ -689,6 +729,8 @@ $('app').addEventListener('click', async e => {
   if ('play' in b.dataset) { togglePlay(b); return; }
   if (b.dataset.dur !== undefined) { S.dur = +b.dataset.dur; $('pFocus').classList.add('still'); renderFocus(); return; }
   if (b.id === 'focusBtn') return S.start ? stopFocus() : startFocus();
+  if (b.id === 'durBtn') { const o = [0, 25, 45, 60, 90]; S.dur = o[(o.indexOf(S.dur) + 1) % o.length]; b.querySelector('span').textContent = S.dur ? S.dur + 'm' : 'Open'; paintClock(true); return; }
+  if (b.id === 'flipBtn') { flipCam(); return; }
   if (b.id === 'signout') { await sb.auth.signOut(); location.reload(); return; }
   if (b.dataset.follow) return toggleFollow(b.dataset.follow, b);
   if (b.dataset.cmt) {
@@ -770,35 +812,61 @@ $('pick').addEventListener('change', () => {
 });
 
 // ---------- focus + camera timelapse ----------
-let tick, cam = null, frames = [], grabT = null, wake = null, dimT = null;
+let tick, cam = null, facing = 'user', frames = [], grabT = null, wake = null, dimT = null, lastDigits = '';
 const grab = document.createElement('canvas');
 const secs = () => S.start ? Math.floor((Date.now() - S.start)/1000) : 0;
-function paintClock() {
+function paintClock(force) {
   const s = secs();
   if (S.start && S.dur && s >= S.dur*60) return stopFocus();
-  const show = S.dur ? S.dur*60 - s : s, txt = Math.floor(show/60) + ':' + String(show%60).padStart(2,'0');
-  if ($('clock')) $('clock').textContent = txt;
-  if ($('vprog')) $('vprog').style.width = (s / (S.dur*60) * 100) + '%';
-  if ($('frames')) $('frames').textContent = frames.length + ' frames';
-  if ($('dimclock')) $('dimclock').textContent = txt;
+  const show = S.start ? (S.dur ? S.dur*60 - s : s) : (S.dur ? S.dur*60 : 0);
+  const a = show >= 6000 ? Math.floor(show/3600) : Math.floor(show/60), b = show >= 6000 ? Math.floor(show/60) % 60 : show % 60;
+  const digits = String(Math.min(99, a)).padStart(2, '0') + String(b).padStart(2, '0');
+  for (let i = 0; i < 4; i++) {
+    const el = $('ft' + i); if (!el) continue;
+    if (force || digits[i] !== lastDigits[i]) {
+      el.firstChild.textContent = digits[i];
+      if (!force) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+    }
+  }
+  lastDigits = digits;
+  if ($('vprog') && S.dur) $('vprog').style.width = (s / (S.dur*60) * 100) + '%';
+  if ($('dimclock')) $('dimclock').textContent = digits.slice(0, 2) + ':' + digits.slice(2);
 }
-async function startCamera() {
-  frames = [];
+function attachCam() {
+  const v = $('camv'); if (!v) return;
+  if (cam && v.srcObject !== cam) { v.srcObject = cam; v.play().catch(() => {}); }
+  v.classList.toggle('live', !!cam);
+  v.classList.toggle('mir', facing === 'user');
+}
+async function ensureCam() {
+  if (cam) return attachCam();
   try {
-    cam = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'user', width: {ideal: 720}, height: {ideal: 960}}, audio: false});
-  } catch (e) { cam = null; toast('No camera access, timing only'); return; }
-  if (!S.start) { cam.getTracks().forEach(t => t.stop()); cam = null; return; }
-  const v = $('camv'); if (v) { v.srcObject = cam; v.play().catch(() => {}); v.classList.add('live'); }
-  // timelapse capture: starts at 2 frames a second; when the buffer fills, keep every other frame and slow down,
-  // so any session length ends up with an even spread of frames
+    cam = await navigator.mediaDevices.getUserMedia({video: {facingMode: facing, width: {ideal: 720}, height: {ideal: 960}}, audio: false});
+  } catch (e) { cam = null; return; }
+  if (S.tab !== 1 && !S.start) { releaseCam(); return; }
+  attachCam();
+}
+function releaseCam() {
+  if (cam && !S.start) { cam.getTracks().forEach(t => t.stop()); cam = null; attachCam(); }
+}
+async function flipCam() {
+  facing = facing === 'user' ? 'environment' : 'user';
+  if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; }
+  await ensureCam();
+}
+// timelapse capture: 2 frames a second; when the buffer fills, keep every other frame and slow down,
+// so any session length ends up with an even spread of frames
+function startCapture() {
+  frames = [];
   let every = 500;
   const shoot = () => {
-    if (!cam) return;
+    if (!S.start) return;
     const v = $('camv');
-    if (v && v.videoWidth) {
+    if (cam && v && v.videoWidth) {
       const w = 180, h = 240, k = Math.max(w / v.videoWidth, h / v.videoHeight);
       grab.width = w; grab.height = h;
-      const x = grab.getContext('2d'); x.setTransform(-1, 0, 0, 1, w, 0);
+      const x = grab.getContext('2d');
+      if (facing === 'user') x.setTransform(-1, 0, 0, 1, w, 0); else x.setTransform(1, 0, 0, 1, 0, 0);
       x.drawImage(v, (w - v.videoWidth*k)/2, (h - v.videoHeight*k)/2, v.videoWidth*k, v.videoHeight*k);
       grab.toBlob(b => {
         if (!b) return;
@@ -810,9 +878,8 @@ async function startCamera() {
   };
   shoot();
 }
-function stopCamera() {
+function stopCapture() {
   clearTimeout(grabT); grabT = null;
-  if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; }
   const f = frames; frames = []; return f;
 }
 async function keepAwake(on) {
@@ -831,10 +898,17 @@ function armDim() {
 $('app').addEventListener('pointerdown', () => { if (S.start) armDim(); }, true);
 
 async function startFocus() {
-  S.start = Date.now(); $('pFocus').classList.add('still'); renderFocus();
+  await ensureCam();
+  if (!cam) toast('No camera access, timing only');
+  S.start = Date.now();
+  const sh = $('focusBtn'); if (sh) { sh.classList.add('rec'); sh.setAttribute('aria-label', 'Stop and save'); }
+  const lb = $('flabel'); if (lb) { lb.readOnly = true; lb.blur(); }
+  const db = $('durBtn'); if (db) db.disabled = true;
+  if (S.dur && !$('vprog')) $('fcard').insertAdjacentHTML('beforeend', '<span class="vprog" id="vprog"></span>');
   tick = setInterval(paintClock, 250);
-  startCamera(); keepAwake(true); armDim();
-  const { data, error } = await sb.from('sessions').insert({user_id: S.uid, started_at: new Date(S.start).toISOString()}).select().single();
+  startCapture(); keepAwake(true); armDim();
+  const label = (S.label || '').trim() || null;
+  const { data, error } = await sb.from('sessions').insert({user_id: S.uid, started_at: new Date(S.start).toISOString(), label}).select().single();
   if (!error && data) { S.sessionId = data.id; S.mySessions.push(data); }
 }
 async function buildSprite(blobs) {
@@ -854,7 +928,7 @@ async function buildSprite(blobs) {
 async function stopFocus() {
   const s = secs(), min = Math.max(1, Math.round(s/60));
   clearInterval(tick); S.start = null;
-  const shot = stopCamera(); keepAwake(false); clearTimeout(dimT); $('dim').classList.remove('on'); $('dim').setAttribute('aria-hidden', 'true'); setDark(false);
+  const shot = stopCapture(); keepAwake(false); clearTimeout(dimT); $('dim').classList.remove('on'); $('dim').setAttribute('aria-hidden', 'true'); setDark(false);
   $('saving').classList.add('on');
   const id = S.sessionId; S.sessionId = null;
   const update = {ended_at: new Date().toISOString(), minutes: min};
@@ -872,7 +946,9 @@ async function stopFocus() {
     if (data && i >= 0) S.mySessions[i] = data;
   }
   $('saving').classList.remove('on');
+  S.label = '';
   renderToday(); renderProfile(); renderFocus();
+  if (S.tab !== 1) releaseCam();
   haptic('success'); toast('Timelapse added to your day');
 }
 
