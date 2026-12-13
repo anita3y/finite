@@ -179,8 +179,8 @@ button:focus-visible{outline:2px solid #7A2FC8;outline-offset:2px}
 .view .clip{position:absolute;inset:0;border-radius:0;cursor:default}
 .camv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);z-index:1;opacity:0;transition:opacity .8s var(--io)}
 .camv.live{opacity:1}
-.clip.real{background:#1C1C1E!important;animation:none!important;container-type:size}
-.clip .spr{position:absolute;left:50%;top:50%;width:max(100cqw,75cqh);aspect-ratio:3/4;transform:translate(-50%,-50%);background-repeat:no-repeat;pointer-events:none}
+.clip.real{background:#1C1C1E!important;animation:none!important;}
+.clip .spr{position:absolute;left:50%;top:50%;width:100%;height:133.4%;transform:translate(-50%,-50%);background-repeat:no-repeat;pointer-events:none}
 .clip.real::after{display:none}
 .clip .lbl,.clip .play{z-index:1}
 .dim{position:absolute;inset:0;z-index:12;background:#000;color:rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity 1.2s var(--io)}
@@ -890,7 +890,12 @@ const clipIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && e.intersectionRatio >= .6 && !on) togglePlay(b);
   else if ((!e.isIntersecting || e.intersectionRatio < .6) && on) togglePlay(b);
 }), { threshold: [0, .6] });
-new MutationObserver(() => document.querySelectorAll('.clip.real:not([data-io])').forEach(b => { b.dataset.io = 1; clipIO.observe(b); })).observe(document.body, { childList: true, subtree: true });
+function fitSpr(b) {
+  const sp = b.querySelector('.spr'), w = b.clientWidth, h = b.clientHeight; if (!sp || !w || !h) return;
+  const sw = Math.max(w, h * .75) * 1.02; sp.style.width = sw + 'px'; sp.style.height = (sw / .75) + 'px';
+}
+const clipRO = new ResizeObserver(es => es.forEach(e => fitSpr(e.target)));
+new MutationObserver(() => document.querySelectorAll('.clip.real:not([data-io])').forEach(b => { b.dataset.io = 1; clipIO.observe(b); clipRO.observe(b); fitSpr(b); })).observe(document.body, { childList: true, subtree: true });
 async function toggleFollow(id, btn) {
   const on = S.friendIds.has(id);
   btn.classList.toggle('on', !on); btn.textContent = on ? 'Add' : 'Added';
